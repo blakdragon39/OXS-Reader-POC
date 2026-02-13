@@ -13,13 +13,13 @@ import com.fleeksoft.ksoup.Ksoup
 
 object OXSReader {
 
-    fun read(c: Context, fileName: String) {
+    fun read(c: Context, fileName: String): Pattern {
         val xml = c.assets.open(fileName).bufferedReader().use { it.readText() }
         val doc = Ksoup.parseXml(xml)
 
         val propsElement = doc.select("properties")
 
-        val properties = PatternOverview(
+        val patternOverview = PatternOverview(
             title = propsElement.attr("charttitle"),
             author = propsElement.attr("author"),
             copyright = propsElement.attr("copyright"),
@@ -51,6 +51,8 @@ object OXSReader {
         val ornamentsElements = doc.select("object")
 
         val pattern = Pattern(
+            overview = patternOverview,
+            palette = palette,
             fullStitches = fullStitchesElements.map {
                 FullStitch(
                     x = it.attr("x").toFloat(),
@@ -85,11 +87,6 @@ object OXSReader {
             },
         )
 
-        println(properties)
-        println(palette)
-        println(pattern.fullStitches[0])
-        println(pattern.partialStitches[0])
-        println(pattern.backStitches[0])
-        println(pattern.ornaments[0])
+        return pattern
     }
 }

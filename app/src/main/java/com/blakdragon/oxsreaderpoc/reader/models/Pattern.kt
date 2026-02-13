@@ -1,6 +1,8 @@
 package com.blakdragon.oxsreaderpoc.reader.models
 
 data class Pattern(
+    val overview: PatternOverview,
+    val palette: Palette,
     val fullStitches: List<FullStitch>,
     val partialStitches: List<PartialStitch>,
     val backStitches: List<BackStitch>,
