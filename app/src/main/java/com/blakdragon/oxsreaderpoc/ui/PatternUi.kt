@@ -19,16 +19,16 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toOffset
 import com.blakdragon.oxsreaderpoc.reader.models.Pattern
 
 val EDGE_OFFSET = 40.dp
 const val SQUARE_SIZE = 30
 const val LINE_WIDTH = 2
+const val LINE_WIDTH_TENTH = 4
+const val LINE_WIDTH_EDGE = 6
 const val MIN_SCALE = 1f
-
-const val SQUARE_OFFSET = SQUARE_SIZE + LINE_WIDTH
 
 @Composable
 fun PatternUi(
@@ -41,8 +41,8 @@ fun PatternUi(
 
     val edgeOffset = with (LocalDensity.current) { EDGE_OFFSET.toPx() }
     var panOffset by remember { mutableStateOf(Offset(edgeOffset, edgeOffset)) }
-    val minXOffset = minOffset(chartWidth * SQUARE_OFFSET, scale, LocalWindowInfo.current.containerSize.width, edgeOffset)
-    val minYOffset = minOffset(chartHeight * SQUARE_OFFSET, scale, LocalWindowInfo.current.containerSize.height, edgeOffset)
+    val minXOffset = minOffset(chartWidth * SQUARE_SIZE, scale, LocalWindowInfo.current.containerSize.width, edgeOffset)
+    val minYOffset = minOffset(chartHeight * SQUARE_SIZE, scale, LocalWindowInfo.current.containerSize.height, edgeOffset)
 
     val transformState = rememberTransformableState { zoomChange, panChange, _ ->
         scale = (scale * zoomChange).coerceAtLeast(MIN_SCALE) // todo max scale
@@ -57,7 +57,27 @@ fun PatternUi(
             .fillMaxSize()
             .transformable(state = transformState)
     ) {
+        PatternStitches(pattern, scale, panOffset)
         PatternGrid(chartWidth, chartHeight, scale, panOffset)
+    }
+}
+
+@Composable
+fun PatternStitches(
+    pattern: Pattern,
+    zoomScale: Float,
+    offset: Offset,
+) {
+    val squareOffset = SQUARE_SIZE * zoomScale
+
+    Canvas(Modifier) {
+        pattern.fullStitches.forEach { stitch ->
+            drawImage(
+                image = IconLibrary.icons[0],
+                dstOffset = (Offset(stitch.x * squareOffset, stitch.y * squareOffset) + offset).toIntOffset(),
+                dstSize = Size(squareOffset, squareOffset).toIntSize(),
+            )
+        }
     }
 }
 
@@ -68,17 +88,9 @@ fun PatternGrid(
     zoomScale: Float,
     offset: Offset,
 ) {
-    val squareOffset = SQUARE_OFFSET * zoomScale
-
-    // todo draw every 10th line thicker? would have to include extra offset for that...
+    val squareOffset = SQUARE_SIZE * zoomScale
 
     Canvas(Modifier) {
-        drawRect(
-            topLeft = IntOffset(0, 0).toOffset() + offset,
-            size = Size(chartWidth * squareOffset, chartHeight * squareOffset),
-            color = Color.White,
-        )
-
         for (y in 0 until chartWidth) {
             for (x in 0 until chartHeight) {
                 drawGridLine(
@@ -86,7 +98,8 @@ fun PatternGrid(
                     yStart = 0f,
                     xEnd = x * squareOffset,
                     yEnd = chartWidth * squareOffset,
-                    offset,
+                    width = if (x % 10 == 0) LINE_WIDTH_TENTH else LINE_WIDTH,
+                    offset = offset,
                 )
             }
 
@@ -95,7 +108,8 @@ fun PatternGrid(
                 yStart = y * squareOffset,
                 xEnd = chartHeight * squareOffset,
                 yEnd = y * squareOffset,
-                offset,
+                width = if (y % 10 == 0) LINE_WIDTH_TENTH else LINE_WIDTH,
+                offset = offset,
             )
         }
 
@@ -104,7 +118,8 @@ fun PatternGrid(
             yStart = 0f,
             xEnd = chartWidth * squareOffset,
             yEnd = chartHeight * squareOffset,
-            offset,
+            width = LINE_WIDTH_EDGE,
+            offset = offset,
         )
 
         drawGridLine(
@@ -112,7 +127,8 @@ fun PatternGrid(
             yStart = chartHeight * squareOffset,
             xEnd = chartWidth * squareOffset,
             yEnd = chartHeight * squareOffset,
-            offset,
+            width = LINE_WIDTH_EDGE,
+            offset = offset,
         )
     }
 }
@@ -122,11 +138,14 @@ private fun minOffset(chartSize: Int, scale: Float, windowSize: Int, edgeOffset:
         else -((chartSize * scale) - windowSize) - edgeOffset
 }
 
-private fun DrawScope.drawGridLine(xStart: Float, yStart: Float, xEnd: Float, yEnd: Float, offset: Offset) {
+private fun DrawScope.drawGridLine(xStart: Float, yStart: Float, xEnd: Float, yEnd: Float, width: Int, offset: Offset) {
     drawLine(
         start = Offset(xStart, yStart) + offset,
         end = Offset(xEnd, yEnd) + offset,
-        strokeWidth = LINE_WIDTH.toFloat(),
+        strokeWidth = width.toFloat(),
         color = Color.Black,
     )
 }
+
+private fun Offset.toIntOffset() = IntOffset(x.toInt(), y.toInt())
+private fun Size.toIntSize() = IntSize(width.toInt(), height.toInt())

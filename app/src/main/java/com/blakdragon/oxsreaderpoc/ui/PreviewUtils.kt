@@ -1,5 +1,6 @@
 package com.blakdragon.oxsreaderpoc.ui
 
+import com.blakdragon.oxsreaderpoc.reader.models.FullStitch
 import com.blakdragon.oxsreaderpoc.reader.models.Palette
 import com.blakdragon.oxsreaderpoc.reader.models.Pattern
 import com.blakdragon.oxsreaderpoc.reader.models.PatternOverview
@@ -19,7 +20,13 @@ val patternPreview = Pattern(
     palette = Palette(
         items = listOf(),
     ),
-    fullStitches = listOf(),
+    fullStitches = listOf(
+        FullStitch(0f, 0f, 1),
+        FullStitch(1f, 1f, 1),
+        FullStitch(2f, 2f, 1),
+        FullStitch(1f, 2f, 1),
+        FullStitch(2f, 1f, 1),
+    ),
     partialStitches = listOf(),
     backStitches = listOf(),
     ornaments = listOf(),

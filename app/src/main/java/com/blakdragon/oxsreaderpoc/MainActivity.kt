@@ -11,16 +11,18 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.LayoutDirection
 import com.blakdragon.oxsreaderpoc.reader.OXSReader
 import com.blakdragon.oxsreaderpoc.reader.models.Pattern
+import com.blakdragon.oxsreaderpoc.ui.IconLibrary
 import com.blakdragon.oxsreaderpoc.ui.PatternUi
 import com.blakdragon.oxsreaderpoc.ui.patternPreview
 import com.blakdragon.oxsreaderpoc.ui.theme.OXSReaderPOCTheme
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        IconLibrary.initIcons(resources) // todo move into Application class
         enableEdgeToEdge()
 
         val pattern = OXSReader.read(this, "oxs_sample.oxs")
